@@ -1,0 +1,255 @@
+# Copyright (c) 2023-2026 Orange. All rights reserved.
+# (same BSD-4-Clause header as dseco.ttl)
+
+# === PREFIXES ================================================================
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix voaf: <http://purl.org/vocommons/voaf#> .
+@prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+@prefix observable: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix w3http: <http://www.w3.org/2011/http#> .
+
+@prefix dseco: <https://w3id.org/dseco/ontology/> .
+@prefix httpo: <https://w3id.org/dseco/httpo/> .
+@prefix : <https://w3id.org/dseco/httpo/> .
+
+# =============================================================================
+
+<https://w3id.org/dseco/httpo/>
+    a voaf:Vocabulary, owl:Ontology ;
+    dcterms:title "DSecO HTTP(S) module"@en ;
+    dcterms:description """What answers over HTTP/HTTPS for a FQDN (as observed by httpx): endpoints,
+status, redirects, TLS certificates and detected technologies.
+Imports DSecO for dseco:FQDN and observable:IPAddress."""@en ;
+    dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
+    vann:preferredNamespacePrefix "httpo" ;
+    vann:preferredNamespaceUri "https://w3id.org/dseco/httpo/" ;
+    owl:imports <https://w3id.org/dseco/ontology/> ;
+    owl:versionInfo "v0.1.0" ;
+    owl:versionIRI <httpo-0.1.0> ;
+.
+
+skos:closeMatch a owl:AnnotationProperty .
+
+#################################################################
+#    Classes
+#################################################################
+
+# Why a class and not booleans on FQDN: one httpx line = (FQDN, scheme, port, IP, status,
+# cert, ...). Flattening it onto the FQDN (answersOnPort443 = true) loses which IP answered,
+# with what status and which certificate. The endpoint keeps them together.
+:ENDPOINT
+    a owl:Class ;
+    rdfs:label "ENDPOINT" ;
+    rdfs:comment "A (FQDN, scheme, port) that answered an HTTP probe. IRI pattern: ENDPOINT_{scheme}_{fqdn}_{port}."@en ;
+    rdfs:comment "Un triplet (FQDN, schéma, port) qui a répondu à une sonde HTTP."@fr ;
+    skos:closeMatch observable:URL ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+    skos:example """mykg:ENDPOINT_https_www.example.org_443 a httpo:ENDPOINT ;
+    httpo:isEndpointOf mykg:FQDN_www.example.org ;
+    httpo:hasScheme "https" ; httpo:hasPort 443 ; httpo:hasStatusCode 200 ."""@en ;
+.
+
+# Defined classes: the reasoner classifies endpoints itself (OWL RL rules cls-int1 + cls-hv1).
+:HTTPSENDPOINT
+    a owl:Class ;
+    rdfs:label "HTTPSENDPOINT" ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf ( :ENDPOINT [ a owl:Restriction ; owl:onProperty :hasScheme ; owl:hasValue "https" ] )
+    ] ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:HTTPENDPOINT
+    a owl:Class ;
+    rdfs:label "HTTPENDPOINT" ;
+    rdfs:comment "Plain-text HTTP endpoint."@en ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf ( :ENDPOINT [ a owl:Restriction ; owl:onProperty :hasScheme ; owl:hasValue "http" ] )
+    ] ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:TECHNOLOGY
+    a owl:Class ;
+    rdfs:label "TECHNOLOGY" ;
+    rdfs:comment "A technology detected on an endpoint (httpx -td, Wappalyzer data), e.g. nginx, WordPress."@en ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+# Certificates: reuse UCO's class directly, the same way DSecO reuses observable:IPAddress.
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :ENDPOINT :TECHNOLOGY observable:X509Certificate dseco:FQDN observable:IPAddress ) .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+:isEndpointOf
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "isEndpointOf" ;
+    rdfs:comment "The FQDN probed (httpx 'input'). Functional: the FQDN is part of the endpoint IRI."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range dseco:FQDN ;
+    owl:inverseOf :hasEndpoint ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasEndpoint
+    a owl:ObjectProperty ;
+    rdfs:label "hasEndpoint" ;
+    owl:inverseOf :isEndpointOf ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:isServedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "isServedFrom" ;
+    rdfs:comment "IP that actually answered (httpx 'host'). Can differ from what DNS returns today: compare with dseco:resolvesTo."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range observable:IPAddress ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:redirectsTo
+    a owl:ObjectProperty ;
+    rdfs:label "redirectsTo" ;
+    rdfs:comment "The Location target of a 3xx answer (httpx -location)."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range :ENDPOINT ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasCertificate
+    a owl:ObjectProperty ;
+    rdfs:label "hasCertificate" ;
+    rdfs:comment "Leaf certificate presented during the TLS handshake (httpx -tls-grab)."@en ;
+    rdfs:domain :HTTPSENDPOINT ;
+    rdfs:range observable:X509Certificate ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:isValidFor
+    a owl:ObjectProperty ;
+    rdfs:label "isValidFor" ;
+    rdfs:comment "A FQDN listed in the certificate SAN (wildcards expanded by the mapping or a SPARQL update)."@en ;
+    rdfs:domain observable:X509Certificate ;
+    rdfs:range dseco:FQDN ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:usesTechnology
+    a owl:ObjectProperty ;
+    rdfs:label "usesTechnology" ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range :TECHNOLOGY ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+#################################################################
+#    Data properties
+#################################################################
+
+:hasScheme
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "hasScheme" ;
+    rdfs:comment "\"http\" or \"https\" (lower case)."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasPort
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "hasPort" ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:integer ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasStatusCode
+    a owl:DatatypeProperty ;
+    rdfs:label "hasStatusCode" ;
+    skos:closeMatch w3http:statusCodeValue ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:integer ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasWebServer
+    a owl:DatatypeProperty ;
+    rdfs:label "hasWebServer" ;
+    rdfs:comment "Server header (httpx -web-server)."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasCDN
+    a owl:DatatypeProperty ;
+    rdfs:label "hasCDN" ;
+    rdfs:comment "CDN/WAF name detected by httpx -cdn."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:observedAt
+    a owl:DatatypeProperty ;
+    rdfs:label "observedAt" ;
+    rdfs:comment "httpx timestamp. Probes are snapshots: keep the date to tell stale from current."@en ;
+    rdfs:domain :ENDPOINT ;
+    rdfs:range xsd:dateTime ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:validUntil
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "validUntil" ;
+    skos:closeMatch observable:validityNotAfter ;
+    rdfs:domain observable:X509Certificate ;
+    rdfs:range xsd:dateTime ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+:hasIssuer
+    a owl:DatatypeProperty ;
+    rdfs:label "hasIssuer" ;
+    skos:closeMatch observable:issuer ;
+    rdfs:domain observable:X509Certificate ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy httpo: ;
+.
+
+# === EOF =====================================================================

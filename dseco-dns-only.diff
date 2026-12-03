@@ -1,0 +1,173 @@
+--- dseco.orig.ttl	2026-12-03 15:04:40.168951444 +0100
++++ dseco.ttl	2026-12-03 15:05:49.760234140 +0100
+@@ -119,30 +119,6 @@
+ .
+ 
+ 
+-:CVE
+-    a owl:Class ;
+-    rdfs:label "CVE" ;
+-    rdfs:comment "A CVE (Common Vulnerability Exposure)."@en ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of a CVE instance
+-:CVE_2025-1212 a :CVE .
+-"""@en ;
+-.
+-
+-:COMPONENT
+-    a owl:Class ;
+-    rdfs:label "COMPONENT" ;
+-    rdfs:comment "A COMPONENT is able of hosting a FQDN, a COMPONENT is made of other COMPONENTs."@en ;
+-    rdfs:comment "Un COMPONENT peut héberger un FQDN et est constitué d’autres COMPONENTs."@fr ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of a COMPONENT instance
+-:COMPONENT_1212 a :COMPONENT .
+-based on sbom.json
+-"""@en ;
+-.
+-
+ :SERVICEID
+     a owl:Class ;
+     rdfs:label "SERVICEID" ;
+@@ -160,9 +136,6 @@
+     owl:members (
+         :FQDN 
+         :ZONE 
+-        :CVE 
+-        :COMPONENT 
+-        :TAG
+         :SERVICEID
+         observable:NetworkSubnet 
+         observable:IPAddress 
+@@ -345,47 +318,6 @@
+ """@en ;
+ .
+ 
+-:isHostedBy
+-    a owl:ObjectProperty ;
+-    rdfs:label "isHostedBy" ;
+-    rdfs:domain :FQDN ;
+-    rdfs:range :COMPONENT ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using isHostedBy property
+-:FQDN_alias.example.com a :FQDN ;
+-    :isHostedBy :COMPONENT_1212 .
+-"""@en ;
+-.
+-
+-:isIncludedIn
+-    a owl:ObjectProperty ;
+-    rdfs:label "isIncludedIn" ;
+-    rdfs:domain :COMPONENT ;
+-    rdfs:range :COMPONENT ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using isIncludedIn property
+-:COMPONENT_1212 a :COMPONENT ;
+-    :isIncludedIn :COMPONENT_3434 .
+-"""@en ;
+-.
+-
+-:dependsOn
+-    a owl:ObjectProperty ;
+-    rdfs:label "dependsOn" ;
+-    rdfs:domain :COMPONENT ;
+-    rdfs:range :COMPONENT ;
+-    rdfs:comment "A COMPONENT depends on another COMPONENT."@en ;
+-    rdfs:comment "Un COMPONENT dépend d’un autre COMPONENT."@fr ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using dependsOn property
+-:COMPONENT_1212 a :COMPONENT ;
+-    :dependsOn :COMPONENT_3434 .
+-"""@en ;
+-.
+-
+ :knownFrom
+     a owl:ObjectProperty ;
+     rdfs:label "knownFrom" ;
+@@ -473,12 +405,10 @@
+ :hasServiceId
+     a owl:ObjectProperty ;
+     rdfs:label "hasServiceId" ;
+-    rdfs:domain [ 
+-                    owl:unionOf (:FQDN :COMPONENT) ;
+-                    a owl:Class
+-                ] ;
++    # No rdfs:domain: used on FQDNs here and on cve:COMPONENTs in the CVE module.
++    # (A second rdfs:domain would mean the intersection, not the union.)
+     rdfs:range :SERVICEID ;
+-    rdfs:comment "The service ID associated with the FQDN."@en ;
++    rdfs:comment "The service ID associated with a FQDN or a component."@en ;
+     rdfs:comment "L'identifiant de service associé au FQDN."@fr ;
+     vs:term_status "stable" ;
+     rdfs:isDefinedBy dseco: ;
+@@ -488,65 +418,6 @@
+ """@en ;
+ .
+ 
+-:hasBomRef a owl:FunctionalProperty,
+-    owl:DatatypeProperty ;
+-    rdfs:label "hasBomRef" ;
+-    rdfs:domain :COMPONENT ;
+-    rdfs:range xsd:string ;
+-    rdfs:comment "The BOM reference associated with the component."@en ;
+-    rdfs:comment "La référence BOM associée au composant."@fr ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using hasBomRef property
+-:COMPONENT_example a :COMPONENT ;
+-    :hasBomRef "BOM-12345"^^xsd:string .
+-"""@en ;
+-.
+-
+-:answersOnPort443
+-    a owl:FunctionalProperty ,
+-        owl:DatatypeProperty ;
+-    rdfs:subPropertyOf :answersOnPort ;
+-    rdfs:label "answersOnPort443" ;
+-    rdfs:domain :FQDN ;
+-    rdfs:range xsd:boolean ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using answersOnPort443 property
+-:FQDN_www.example.org a :FQDN ;
+-    :answersOnPort443 "true"^^xsd:boolean .
+-"""@en ;
+-.
+-
+-:answersOnPort80
+-    a owl:FunctionalProperty ,
+-        owl:DatatypeProperty ;
+-    rdfs:subPropertyOf :answersOnPort ;
+-    rdfs:label "answersOnPort80" ;
+-    rdfs:domain :FQDN ;
+-    rdfs:range xsd:boolean ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using answersOnPort80 property
+-:FQDN_www.example.org a :FQDN ;
+-    :answersOnPort80 "true"^^xsd:boolean .
+-"""@en ;
+-.
+-
+-:answersOnPort
+-    a owl:FunctionalProperty ,
+-        owl:DatatypeProperty ;
+-    rdfs:label "answersOnPort" ;
+-    rdfs:domain :FQDN ;
+-    rdfs:range xsd:boolean ;
+-    vs:term_status "stable" ;
+-    rdfs:isDefinedBy dseco: ;
+-    skos:example """# Example of using answersOnPort property
+-:FQDN_www.example.org a :FQDN ;
+-    :answersOnPort "true"^^xsd:boolean .
+-"""@en ;
+-.
+-
+ #################################################################
+ #    SHACL Shapes
+ #################################################################

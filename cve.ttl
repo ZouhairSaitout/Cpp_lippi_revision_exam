@@ -1,0 +1,264 @@
+# Copyright (c) 2023-2026 Orange. All rights reserved.
+# (same BSD-4-Clause header as dseco.ttl)
+
+# === PREFIXES ================================================================
+
+# --- Basic ---
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# --- Ontology management ---
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix voaf: <http://purl.org/vocommons/voaf#> .
+@prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# --- Domain specific ---
+@prefix observable: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix org: <http://www.w3.org/ns/org#> .
+
+# --- security-ontology ---
+@prefix dseco: <https://w3id.org/dseco/ontology/> .
+@prefix cve: <https://w3id.org/dseco/cve/> .
+@prefix : <https://w3id.org/dseco/cve/> .
+
+# =============================================================================
+
+<https://w3id.org/dseco/cve/>
+    a voaf:Vocabulary, owl:Ontology ;
+    dcterms:title "DSecO CVE module"@en ;
+    dcterms:description """Software components (from SBOMs), the vulnerabilities (CVEs) that affect them,
+and the bridge to DSecO: which FQDN is hosted by which component.
+Imports DSecO for dseco:FQDN and dseco:hasName."""@en ;
+    dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
+    vann:preferredNamespacePrefix "cve" ;
+    vann:preferredNamespaceUri "https://w3id.org/dseco/cve/" ;
+    owl:imports <https://w3id.org/dseco/ontology/> ;
+    owl:versionInfo "v0.1.0" ;
+    owl:versionIRI <cve-0.1.0> ;
+.
+
+skos:closeMatch a owl:AnnotationProperty .  # declared so OWL DL reasoners do not pun it
+
+#################################################################
+#    Classes
+#################################################################
+
+:COMPONENT
+    a owl:Class ;
+    rdfs:label "COMPONENT" ;
+    rdfs:comment "A software component described in an SBOM (image, layer, package, library). A COMPONENT can host a FQDN and is made of other COMPONENTs."@en ;
+    rdfs:comment "Un composant logiciel décrit dans un SBOM (image, couche, paquet, bibliothèque). Il peut héberger un FQDN et est constitué d’autres COMPONENTs."@fr ;
+    skos:closeMatch <https://spdx.org/rdf/3.0.1/terms/Software/Package> ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+    skos:example """:COMPONENT_1212 a cve:COMPONENT ."""@en ;
+.
+
+:LAYER
+    a owl:Class ;
+    rdfs:subClassOf :COMPONENT ;
+    rdfs:label "LAYER" ;
+    rdfs:comment "A container image layer (syft layerID)."@en ;
+    rdfs:comment "Une couche d’image de conteneur (layerID syft)."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:CVE
+    a owl:Class ;
+    rdfs:label "CVE" ;
+    rdfs:comment "A publicly known vulnerability (Common Vulnerabilities and Exposures entry)."@en ;
+    rdfs:comment "Une vulnérabilité publiquement connue (entrée CVE)."@fr ;
+    skos:closeMatch <https://spdx.org/rdf/3.0.1/terms/Security/Vulnerability> ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+    skos:example """:CVE_CVE-2025-1212 a cve:CVE ."""@en ;
+.
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        :COMPONENT
+        :CVE
+        dseco:SERVICEID
+        dseco:FQDN
+        dseco:ZONE
+        observable:IPAddress
+        observable:NetworkSubnet
+        observable:AutonomousSystem
+        org:OrganizationalUnit
+    ) .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+:isIncludedIn
+    a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "isIncludedIn" ;
+    rdfs:comment "A COMPONENT is part of a bigger COMPONENT (package in layer, layer in image). Transitive: a package in a layer of an image is included in the image."@en ;
+    rdfs:comment "Un COMPONENT fait partie d’un COMPONENT plus grand. Transitive."@fr ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range :COMPONENT ;
+    owl:inverseOf :includes ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:includes
+    a owl:ObjectProperty ;
+    rdfs:label "includes" ;
+    rdfs:comment "Inverse of isIncludedIn. Needed to write the isExposedTo property chain."@en ;
+    owl:inverseOf :isIncludedIn ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:dependsOn
+    a owl:ObjectProperty ;
+    rdfs:label "dependsOn" ;
+    rdfs:comment "A COMPONENT depends on another COMPONENT (SBOM dependencies section). Deliberately NOT transitive: transitive closure of a dependency tree can be very large; use dependsOn+ in SPARQL instead."@en ;
+    rdfs:comment "Un COMPONENT dépend d’un autre COMPONENT."@fr ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range :COMPONENT ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:affects
+    a owl:ObjectProperty ;
+    rdfs:label "affects" ;
+    rdfs:comment "A CVE affects a COMPONENT (SBOM vulnerabilities[*].affects)."@en ;
+    rdfs:comment "Une CVE affecte un COMPONENT."@fr ;
+    rdfs:domain :CVE ;
+    rdfs:range :COMPONENT ;
+    owl:inverseOf :isAffectedBy ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:isAffectedBy
+    a owl:ObjectProperty ;
+    rdfs:label "isAffectedBy" ;
+    owl:inverseOf :affects ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+# --- Bridge with DSecO ------------------------------------------------------
+
+:isHostedBy
+    a owl:ObjectProperty ;
+    rdfs:label "isHostedBy" ;
+    rdfs:comment "A FQDN is served by a COMPONENT (SBOM metadata 'Routes')."@en ;
+    rdfs:comment "Un FQDN est servi par un COMPONENT."@fr ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range :COMPONENT ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:isExposedTo
+    a owl:ObjectProperty ;
+    rdfs:label "isExposedTo" ;
+    rdfs:comment """Inferred only. A FQDN is exposed to a CVE when the component hosting it,
+or any component included in it, is affected by the CVE.
+Two chains: FQDN -isHostedBy-> C -isAffectedBy-> CVE
+            FQDN -isHostedBy-> C -includes-> C' -isAffectedBy-> CVE  (includes is transitive)"""@en ;
+    rdfs:comment "Inféré uniquement. Un FQDN est exposé à une CVE si le composant qui l’héberge, ou un de ses sous-composants, est affecté."@fr ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range :CVE ;
+    owl:propertyChainAxiom ( :isHostedBy :isAffectedBy ) ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+# Both chains could sit on isExposedTo directly (several owl:propertyChainAxiom
+# are allowed). A sub-property just keeps "direct" vs "via sub-component" queryable.
+:isExposedToViaSubComponent
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :isExposedTo ;
+    rdfs:label "isExposedToViaSubComponent" ;
+    owl:propertyChainAxiom ( :isHostedBy :includes :isAffectedBy ) ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+#################################################################
+#    Data properties
+#################################################################
+
+:hasBomRef
+    a owl:FunctionalProperty , owl:DatatypeProperty ;
+    rdfs:label "hasBomRef" ;
+    rdfs:comment "The CycloneDX bom-ref of the component."@en ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:hasPath
+    a owl:DatatypeProperty ;
+    rdfs:label "hasPath" ;
+    rdfs:comment "Path of the component inside the image (syft:location:0:path)."@en ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+# Not functional: an SBOM can carry several ratings for one CVE (NVD, GHSA, ...).
+:hasScore
+    a owl:DatatypeProperty ;
+    rdfs:label "hasScore" ;
+    rdfs:comment "CVSS base score."@en ;
+    rdfs:domain :CVE ;
+    rdfs:range xsd:float ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:hasSeverity
+    a owl:DatatypeProperty ;
+    rdfs:label "hasSeverity" ;
+    rdfs:domain :CVE ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:hasVector
+    a owl:DatatypeProperty ;
+    rdfs:label "hasVector" ;
+    rdfs:comment "CVSS vector string."@en ;
+    rdfs:domain :CVE ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:hasRecommendation
+    a owl:DatatypeProperty ;
+    rdfs:label "hasRecommendation" ;
+    rdfs:domain :CVE ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+:hasAdvisory
+    a owl:DatatypeProperty ;
+    rdfs:label "hasAdvisory" ;
+    rdfs:comment "URL of an advisory. Kept as xsd:string to match the current RML mapping; xsd:anyURI would be more precise."@en ;
+    rdfs:domain :CVE ;
+    rdfs:range xsd:string ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cve: ;
+.
+
+# === EOF =====================================================================
