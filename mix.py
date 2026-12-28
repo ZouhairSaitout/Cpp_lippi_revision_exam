@@ -26,7 +26,10 @@ merged = Graph()    # everything in one file, for rdflib
 catalog = []
 
 for m in modules:
-    g = Graph().parse(files[m])
+    try:
+        g = Graph().parse(files[m])
+    except Exception as error:
+        sys.exit(f"Error in {files[m]}\n{error}")
     iri = next(g.subjects(RDF.type, OWL.Ontology))   # the ontology IRI, no version
     imports.add((mix, OWL.imports, iri))
     catalog.append(f'    <uri id="{m}" uri="../../{m}/{m}.ttl" name="{iri}"/>')
