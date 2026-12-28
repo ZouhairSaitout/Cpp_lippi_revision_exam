@@ -1,22 +1,30 @@
 # Copyright (c) 2023-2026 Orange. All rights reserved.
-# (same BSD-4-Clause header as dseco.ttl)
+#
+# Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+#     1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+#     2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+#     3. All advertising materials mentioning features or use of this software must display the following acknowledgement:
+#     This product includes software developed by Orange.
+#     4. Neither the name of Orange nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY Orange "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Orange BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # === PREFIXES ================================================================
 
+# --- Basic ---
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+# --- Ontology management ---
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix vann: <http://purl.org/vocab/vann/> .
 @prefix voaf: <http://purl.org/vocommons/voaf#> .
 @prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
-@prefix observable: <https://ontology.unifiedcyberontology.org/uco/observable/> .
-@prefix w3http: <http://www.w3.org/2011/http#> .
-
+# --- DSecO modules ---
 @prefix dseco: <https://w3id.org/dseco/ontology/> .
 @prefix httpo: <https://w3id.org/dseco/httpo/> .
 @prefix : <https://w3id.org/dseco/httpo/> .
@@ -25,231 +33,84 @@
 
 <https://w3id.org/dseco/httpo/>
     a voaf:Vocabulary, owl:Ontology ;
-    dcterms:title "DSecO HTTP(S) module"@en ;
-    dcterms:description """What answers over HTTP/HTTPS for a FQDN (as observed by httpx): endpoints,
-status, redirects, TLS certificates and detected technologies.
-Imports DSecO for dseco:FQDN and observable:IPAddress."""@en ;
+    dcterms:title "The HTTP Ontology (HTTPO), a module of the DNS Security Ontology"@en ;
+    dcterms:description """HTTPO describes how a FQDN answers over HTTP and HTTPS.
+
+It says whether a FQDN answers on port 80, on port 443, or on one of them.
+
+HTTPO defines no class and imports nothing. Use it together with DSecO, which defines FQDN.
+"""@en ;
+    bibo:status <http://purl.org/ontology/bibo/status/draft> ;
     dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:contributor "Lionel Tailhardat (https://orcid.org/0000-0001-5887-899X)" ;
+    dcterms:publisher <https://www.orange.com/> ;
     dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
     vann:preferredNamespacePrefix "httpo" ;
     vann:preferredNamespaceUri "https://w3id.org/dseco/httpo/" ;
-    owl:imports <https://w3id.org/dseco/ontology/> ;
-    owl:versionInfo "v0.1.0" ;
-    owl:versionIRI <httpo-0.1.0> ;
-.
+    dcterms:issued "2026-12-28"^^xsd:date ;
+    dcterms:modified "2026-12-28"^^xsd:date ;
+    skos:changeNote """Changes in v2.1.0:
 
-skos:closeMatch a owl:AnnotationProperty .
-
-#################################################################
-#    Classes
-#################################################################
-
-# Why a class and not booleans on FQDN: one httpx line = (FQDN, scheme, port, IP, status,
-# cert, ...). Flattening it onto the FQDN (answersOnPort443 = true) loses which IP answered,
-# with what status and which certificate. The endpoint keeps them together.
-:ENDPOINT
-    a owl:Class ;
-    rdfs:label "ENDPOINT" ;
-    rdfs:comment "A (FQDN, scheme, port) that answered an HTTP probe. IRI pattern: ENDPOINT_{scheme}_{fqdn}_{port}."@en ;
-    rdfs:comment "Un triplet (FQDN, schéma, port) qui a répondu à une sonde HTTP."@fr ;
-    skos:closeMatch observable:URL ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-    skos:example """mykg:ENDPOINT_https_www.example.org_443 a httpo:ENDPOINT ;
-    httpo:isEndpointOf mykg:FQDN_www.example.org ;
-    httpo:hasScheme "https" ; httpo:hasPort 443 ; httpo:hasStatusCode 200 ."""@en ;
-.
-
-# Defined classes: the reasoner classifies endpoints itself (OWL RL rules cls-int1 + cls-hv1).
-:HTTPSENDPOINT
-    a owl:Class ;
-    rdfs:label "HTTPSENDPOINT" ;
-    owl:equivalentClass [
-        a owl:Class ;
-        owl:intersectionOf ( :ENDPOINT [ a owl:Restriction ; owl:onProperty :hasScheme ; owl:hasValue "https" ] )
-    ] ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:HTTPENDPOINT
-    a owl:Class ;
-    rdfs:label "HTTPENDPOINT" ;
-    rdfs:comment "Plain-text HTTP endpoint."@en ;
-    owl:equivalentClass [
-        a owl:Class ;
-        owl:intersectionOf ( :ENDPOINT [ a owl:Restriction ; owl:onProperty :hasScheme ; owl:hasValue "http" ] )
-    ] ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:TECHNOLOGY
-    a owl:Class ;
-    rdfs:label "TECHNOLOGY" ;
-    rdfs:comment "A technology detected on an endpoint (httpx -td, Wappalyzer data), e.g. nginx, WordPress."@en ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-# Certificates: reuse UCO's class directly, the same way DSecO reuses observable:IPAddress.
-
-[] a owl:AllDisjointClasses ;
-    owl:members ( :ENDPOINT :TECHNOLOGY observable:X509Certificate dseco:FQDN observable:IPAddress ) .
-
-#################################################################
-#    Object Properties
-#################################################################
-
-:isEndpointOf
-    a owl:ObjectProperty , owl:FunctionalProperty ;
-    rdfs:label "isEndpointOf" ;
-    rdfs:comment "The FQDN probed (httpx 'input'). Functional: the FQDN is part of the endpoint IRI."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range dseco:FQDN ;
-    owl:inverseOf :hasEndpoint ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:hasEndpoint
-    a owl:ObjectProperty ;
-    rdfs:label "hasEndpoint" ;
-    owl:inverseOf :isEndpointOf ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:isServedFrom
-    a owl:ObjectProperty ;
-    rdfs:label "isServedFrom" ;
-    rdfs:comment "IP that actually answered (httpx 'host'). Can differ from what DNS returns today: compare with dseco:resolvesTo."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range observable:IPAddress ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:redirectsTo
-    a owl:ObjectProperty ;
-    rdfs:label "redirectsTo" ;
-    rdfs:comment "The Location target of a 3xx answer (httpx -location)."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range :ENDPOINT ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:hasCertificate
-    a owl:ObjectProperty ;
-    rdfs:label "hasCertificate" ;
-    rdfs:comment "Leaf certificate presented during the TLS handshake (httpx -tls-grab)."@en ;
-    rdfs:domain :HTTPSENDPOINT ;
-    rdfs:range observable:X509Certificate ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:isValidFor
-    a owl:ObjectProperty ;
-    rdfs:label "isValidFor" ;
-    rdfs:comment "A FQDN listed in the certificate SAN (wildcards expanded by the mapping or a SPARQL update)."@en ;
-    rdfs:domain observable:X509Certificate ;
-    rdfs:range dseco:FQDN ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:usesTechnology
-    a owl:ObjectProperty ;
-    rdfs:label "usesTechnology" ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range :TECHNOLOGY ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
+- First version of HTTPO
+- Moved from DSecO v2.0.0: answersOnPort, answersOnPort80, answersOnPort443
+"""@en ;
+    owl:versionInfo "v2.1.0" ;
+    owl:versionIRI <https://w3id.org/dseco/httpo/2.1.0> ;
+    rdfs:seeAlso <https://w3id.org/dseco/doc/> ;
 .
 
 #################################################################
 #    Data properties
 #################################################################
 
-:hasScheme
-    a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "hasScheme" ;
-    rdfs:comment "\"http\" or \"https\" (lower case)."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:string ;
-    vs:term_status "testing" ;
+:answersOnPort
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "answersOnPort" ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "True if the FQDN answers on an HTTP or HTTPS port. Parent property of answersOnPort80 and answersOnPort443."@en ;
+    rdfs:comment "Vrai si le FQDN répond sur un port HTTP ou HTTPS. Propriété parente de answersOnPort80 et answersOnPort443."@fr ;
+    vs:term_status "stable" ;
     rdfs:isDefinedBy httpo: ;
+    skos:example """# Example of using answersOnPort property
+mykg:FQDN_www.example.org a dseco:FQDN ;
+    httpo:answersOnPort "true"^^xsd:boolean .
+"""@en ;
 .
 
-:hasPort
-    a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "hasPort" ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:integer ;
-    vs:term_status "testing" ;
+:answersOnPort80
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:subPropertyOf :answersOnPort ;
+    rdfs:label "answersOnPort80" ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "True if the FQDN answers on port 80."@en ;
+    rdfs:comment "Vrai si le FQDN répond sur le port 80."@fr ;
+    vs:term_status "stable" ;
     rdfs:isDefinedBy httpo: ;
+    skos:example """# Example of using answersOnPort80 property
+mykg:FQDN_www.example.org a dseco:FQDN ;
+    httpo:answersOnPort80 "true"^^xsd:boolean .
+"""@en ;
 .
 
-:hasStatusCode
-    a owl:DatatypeProperty ;
-    rdfs:label "hasStatusCode" ;
-    skos:closeMatch w3http:statusCodeValue ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:integer ;
-    vs:term_status "testing" ;
+:answersOnPort443
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:subPropertyOf :answersOnPort ;
+    rdfs:label "answersOnPort443" ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "True if the FQDN answers on port 443."@en ;
+    rdfs:comment "Vrai si le FQDN répond sur le port 443."@fr ;
+    vs:term_status "stable" ;
     rdfs:isDefinedBy httpo: ;
-.
-
-:hasWebServer
-    a owl:DatatypeProperty ;
-    rdfs:label "hasWebServer" ;
-    rdfs:comment "Server header (httpx -web-server)."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:string ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:hasCDN
-    a owl:DatatypeProperty ;
-    rdfs:label "hasCDN" ;
-    rdfs:comment "CDN/WAF name detected by httpx -cdn."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:string ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:observedAt
-    a owl:DatatypeProperty ;
-    rdfs:label "observedAt" ;
-    rdfs:comment "httpx timestamp. Probes are snapshots: keep the date to tell stale from current."@en ;
-    rdfs:domain :ENDPOINT ;
-    rdfs:range xsd:dateTime ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:validUntil
-    a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "validUntil" ;
-    skos:closeMatch observable:validityNotAfter ;
-    rdfs:domain observable:X509Certificate ;
-    rdfs:range xsd:dateTime ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
-.
-
-:hasIssuer
-    a owl:DatatypeProperty ;
-    rdfs:label "hasIssuer" ;
-    skos:closeMatch observable:issuer ;
-    rdfs:domain observable:X509Certificate ;
-    rdfs:range xsd:string ;
-    vs:term_status "testing" ;
-    rdfs:isDefinedBy httpo: ;
+    skos:example """# Example of using answersOnPort443 property
+mykg:FQDN_www.example.org a dseco:FQDN ;
+    httpo:answersOnPort443 "true"^^xsd:boolean .
+"""@en ;
 .
 
 # === EOF =====================================================================

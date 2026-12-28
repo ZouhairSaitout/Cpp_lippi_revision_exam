@@ -1,0 +1,163 @@
+# Copyright (c) 2023-2026 Orange. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+#     1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+#     2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+#     3. All advertising materials mentioning features or use of this software must display the following acknowledgement:
+#     This product includes software developed by Orange.
+#     4. Neither the name of Orange nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY Orange "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Orange BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# === PREFIXES ================================================================
+
+# --- Basic ---
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Ontology management ---
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix voaf: <http://purl.org/vocommons/voaf#> .
+@prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# --- DSecO modules ---
+@prefix cveo: <https://w3id.org/dseco/cveo/> .
+@prefix vulno: <https://w3id.org/dseco/vulno/> .
+@prefix : <https://w3id.org/dseco/vulno/> .
+
+# =============================================================================
+
+<https://w3id.org/dseco/vulno/>
+    a voaf:Vocabulary, owl:Ontology ;
+    dcterms:title "The Vulnerability Data Ontology (VULNO), a module of the DNS Security Ontology"@en ;
+    dcterms:description """VULNO holds the data properties of the two classes defined by CVEO.
+
+- For a CVE: score, severity, vector, recommendation and advisory.
+- For a COMPONENT: its BOM reference.
+
+VULNO defines no class and imports nothing. Use it together with CVEO, which defines CVE and COMPONENT.
+"""@en ;
+    bibo:status <http://purl.org/ontology/bibo/status/draft> ;
+    dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:contributor "Lionel Tailhardat (https://orcid.org/0000-0001-5887-899X)" ;
+    dcterms:publisher <https://www.orange.com/> ;
+    dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
+    vann:preferredNamespacePrefix "vulno" ;
+    vann:preferredNamespaceUri "https://w3id.org/dseco/vulno/" ;
+    dcterms:issued "2026-12-28"^^xsd:date ;
+    dcterms:modified "2026-12-28"^^xsd:date ;
+    skos:changeNote """Changes in v2.1.0:
+
+- First version of VULNO
+- Moved from DSecO v2.0.0: hasBomRef
+- Added hasScore, hasSeverity, hasVector, hasRecommendation and hasAdvisory, already used by the SBOM mapping but never declared
+"""@en ;
+    owl:versionInfo "v2.1.0" ;
+    owl:versionIRI <https://w3id.org/dseco/vulno/2.1.0> ;
+    rdfs:seeAlso <https://w3id.org/dseco/doc/> ;
+.
+
+#################################################################
+#    Data properties of a CVE
+#################################################################
+
+:hasScore
+    a owl:DatatypeProperty ;
+    rdfs:label "hasScore" ;
+    rdfs:domain cveo:CVE ;
+    rdfs:range xsd:float ;
+    rdfs:comment "The CVSS score of the CVE, from 0 to 10."@en ;
+    rdfs:comment "Le score CVSS de la CVE, de 0 à 10."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasScore property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    vulno:hasScore "7.5"^^xsd:float .
+"""@en ;
+.
+
+:hasSeverity
+    a owl:DatatypeProperty ;
+    rdfs:label "hasSeverity" ;
+    rdfs:domain cveo:CVE ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The severity level of the CVE (e.g. low, medium, high, critical)."@en ;
+    rdfs:comment "Le niveau de sévérité de la CVE (ex. low, medium, high, critical)."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasSeverity property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    vulno:hasSeverity "high"^^xsd:string .
+"""@en ;
+.
+
+:hasVector
+    a owl:DatatypeProperty ;
+    rdfs:label "hasVector" ;
+    rdfs:domain cveo:CVE ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The CVSS vector of the CVE, which details how the score was obtained."@en ;
+    rdfs:comment "Le vecteur CVSS de la CVE, qui détaille comment le score est obtenu."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasVector property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    vulno:hasVector "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"^^xsd:string .
+"""@en ;
+.
+
+:hasRecommendation
+    a owl:DatatypeProperty ;
+    rdfs:label "hasRecommendation" ;
+    rdfs:domain cveo:CVE ;
+    rdfs:range xsd:string ;
+    rdfs:comment "What to do to fix the CVE."@en ;
+    rdfs:comment "Ce qu'il faut faire pour corriger la CVE."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasRecommendation property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    vulno:hasRecommendation "Upgrade to version 4 or higher."^^xsd:string .
+"""@en ;
+.
+
+:hasAdvisory
+    a owl:DatatypeProperty ;
+    rdfs:label "hasAdvisory" ;
+    rdfs:domain cveo:CVE ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The URL of a security advisory about the CVE."@en ;
+    rdfs:comment "L'URL d'un bulletin de sécurité sur la CVE."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasAdvisory property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    vulno:hasAdvisory "https://example.org/advisory"^^xsd:string .
+"""@en ;
+.
+
+#################################################################
+#    Data properties of a COMPONENT
+#################################################################
+
+:hasBomRef
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasBomRef" ;
+    rdfs:domain cveo:COMPONENT ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The BOM reference associated with the component."@en ;
+    rdfs:comment "La référence BOM associée au composant."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy vulno: ;
+    skos:example """# Example of using hasBomRef property
+mykg:COMPONENT_example a cveo:COMPONENT ;
+    vulno:hasBomRef "BOM-12345"^^xsd:string .
+"""@en ;
+.
+
+# === EOF =====================================================================
