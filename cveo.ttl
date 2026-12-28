@@ -1,0 +1,210 @@
+# Copyright (c) 2023-2026 Orange. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+#     1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+#     2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+#     3. All advertising materials mentioning features or use of this software must display the following acknowledgement:
+#     This product includes software developed by Orange.
+#     4. Neither the name of Orange nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY Orange "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Orange BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# === PREFIXES ================================================================
+
+# --- Basic ---
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# --- Ontology management ---
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix voaf: <http://purl.org/vocommons/voaf#> .
+@prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# --- Domain specific ---
+@prefix observable: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix org: <http://www.w3.org/ns/org#> .  # The Organization Ontology
+
+# --- DSecO modules ---
+@prefix dseco: <https://w3id.org/dseco/ontology/> .
+@prefix cveo: <https://w3id.org/dseco/cveo/> .
+@prefix : <https://w3id.org/dseco/cveo/> .
+
+# =============================================================================
+
+<https://w3id.org/dseco/cveo/>
+    a voaf:Vocabulary, owl:Ontology ;
+    dcterms:title "The CVE Ontology (CVEO), a module of the DNS Security Ontology"@en ;
+    dcterms:description """CVEO links vulnerabilities (CVE) and software components to the DNS data described by DSecO.
+
+It answers one question: which FQDNs are hosted by a component affected by a CVE?
+
+- A FQDN is hosted by a COMPONENT (`isHostedBy`).
+- A COMPONENT can be included in another one (`isIncludedIn`) or depend on it (`dependsOn`).
+- A CVE affects a COMPONENT (`affects`).
+
+CVEO holds the strict minimum. The data that describes a CVE (score, severity, vector, recommendation, advisory) belongs to VULNO.
+CVEO imports DSecO, DSecO does not know CVEO.
+"""@en ;
+    bibo:status <http://purl.org/ontology/bibo/status/draft> ;
+    dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:contributor "Lionel Tailhardat (https://orcid.org/0000-0001-5887-899X)" ;
+    dcterms:publisher <https://www.orange.com/> ;
+    dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
+    vann:preferredNamespacePrefix "cveo" ;
+    vann:preferredNamespaceUri "https://w3id.org/dseco/cveo/" ;
+    dcterms:issued "2026-12-28"^^xsd:date ;
+    dcterms:modified "2026-12-28"^^xsd:date ;
+    skos:changeNote """Changes in v2.1.0:
+
+- First version of CVEO as a separate module
+- Moved from DSecO v2.0.0: CVE, COMPONENT, isHostedBy, isIncludedIn, dependsOn, hasBomRef
+- Added affects, already used by the SBOM mapping but never declared
+- Added a SHACL shape for hasServiceId
+"""@en ;
+    owl:versionInfo "v2.1.0" ;
+    owl:versionIRI <https://w3id.org/dseco/cveo/2.1.0> ;
+    owl:imports <https://w3id.org/dseco/ontology/2.1.0> ;
+    rdfs:seeAlso <https://w3id.org/dseco/doc/> ;
+.
+
+#################################################################
+#    Classes
+#################################################################
+
+:CVE
+    a owl:Class ;
+    rdfs:label "CVE" ;
+    rdfs:comment "A CVE (Common Vulnerability Exposure)."@en ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of a CVE instance
+mykg:CVE_2025-1212 a cveo:CVE .
+"""@en ;
+.
+
+:COMPONENT
+    a owl:Class ;
+    rdfs:label "COMPONENT" ;
+    rdfs:comment "A COMPONENT is able of hosting a FQDN, a COMPONENT is made of other COMPONENTs."@en ;
+    rdfs:comment "Un COMPONENT peut héberger un FQDN et est constitué d’autres COMPONENTs."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of a COMPONENT instance
+mykg:COMPONENT_1212 a cveo:COMPONENT .
+based on sbom.json
+"""@en ;
+.
+
+# Same pattern as in dseco.ttl. The DSecO classes are listed again because
+# the DSecO list cannot name CVE and COMPONENT.
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        :CVE
+        :COMPONENT
+        dseco:FQDN
+        dseco:ZONE
+        dseco:SERVICEID
+        observable:NetworkSubnet
+        observable:IPAddress
+        observable:AutonomousSystem
+        org:OrganizationalUnit
+        ) .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+:affects
+    a owl:ObjectProperty ;
+    rdfs:label "affects" ;
+    rdfs:domain :CVE ;
+    rdfs:range :COMPONENT ;
+    rdfs:comment "A CVE affects a COMPONENT."@en ;
+    rdfs:comment "Une CVE affecte un COMPONENT."@fr ;
+    vs:term_status "testing" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of using affects property
+mykg:CVE_2025-1212 a cveo:CVE ;
+    cveo:affects mykg:COMPONENT_1212 .
+"""@en ;
+.
+
+:isHostedBy
+    a owl:ObjectProperty ;
+    rdfs:label "isHostedBy" ;
+    rdfs:domain dseco:FQDN ;
+    rdfs:range :COMPONENT ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of using isHostedBy property
+mykg:FQDN_alias.example.com a dseco:FQDN ;
+    cveo:isHostedBy mykg:COMPONENT_1212 .
+"""@en ;
+.
+
+:isIncludedIn
+    a owl:ObjectProperty ;
+    rdfs:label "isIncludedIn" ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range :COMPONENT ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of using isIncludedIn property
+mykg:COMPONENT_1212 a cveo:COMPONENT ;
+    cveo:isIncludedIn mykg:COMPONENT_3434 .
+"""@en ;
+.
+
+:dependsOn
+    a owl:ObjectProperty ;
+    rdfs:label "dependsOn" ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range :COMPONENT ;
+    rdfs:comment "A COMPONENT depends on another COMPONENT."@en ;
+    rdfs:comment "Un COMPONENT dépend d’un autre COMPONENT."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of using dependsOn property
+mykg:COMPONENT_1212 a cveo:COMPONENT ;
+    cveo:dependsOn mykg:COMPONENT_3434 .
+"""@en ;
+.
+
+#################################################################
+#    Data properties
+#################################################################
+
+:hasBomRef
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasBomRef" ;
+    rdfs:domain :COMPONENT ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The BOM reference associated with the component."@en ;
+    rdfs:comment "La référence BOM associée au composant."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy cveo: ;
+    skos:example """# Example of using hasBomRef property
+mykg:COMPONENT_example a cveo:COMPONENT ;
+    cveo:hasBomRef "BOM-12345"^^xsd:string .
+"""@en ;
+.
+
+#################################################################
+#    SHACL Shapes
+#################################################################
+
+:hasServiceIdShape
+    a sh:NodeShape ;
+    rdfs:comment "SHACL shape for dseco:hasServiceId. It is here because CVEO knows both FQDN and COMPONENT."@en ;
+    sh:targetSubjectsOf dseco:hasServiceId ;
+    sh:or ( [ sh:class dseco:FQDN ] [ sh:class :COMPONENT ] ) ;
+    sh:message "Only a FQDN or a COMPONENT can have a service ID." ;
+.
+
+# === EOF =====================================================================
