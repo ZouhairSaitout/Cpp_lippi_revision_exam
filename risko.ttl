@@ -1,0 +1,182 @@
+# Copyright (c) 2023-2026 Orange. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+#     1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+#     2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+#     3. All advertising materials mentioning features or use of this software must display the following acknowledgement:
+#     This product includes software developed by Orange.
+#     4. Neither the name of Orange nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY Orange "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Orange BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# === PREFIXES ================================================================
+
+# --- Basic ---
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Ontology management ---
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix voaf: <http://purl.org/vocommons/voaf#> .
+@prefix vs: <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# --- DSecO modules ---
+@prefix dseco: <https://w3id.org/dseco/ontology/> .
+@prefix risko: <https://w3id.org/risko/ontology/> .
+@prefix : <https://w3id.org/risko/ontology/> .
+
+# =============================================================================
+
+<https://w3id.org/risko/ontology/>
+    a voaf:Vocabulary, owl:Ontology ;
+    dcterms:title "The Risk Ontology (RISKO): security checks and risk data about service IDs"@en ;
+    dcterms:description """RISKO holds the data properties that describe the security follow-up of a service ID.
+
+- Security checks: audit, secret detection, SCA and SAST.
+- Other risk data: Cx, AR and SmartCo.
+
+RISKO defines no class and imports nothing. Use it together with DSecO, which defines SERVICEID.
+"""@en ;
+    bibo:status <http://purl.org/ontology/bibo/status/draft> ;
+    dcterms:creator "Didier Bringer (https://orcid.org/0009-0007-9787-2559)" ;
+    dcterms:contributor "Lionel Tailhardat (https://orcid.org/0000-0001-5887-899X)" ;
+    dcterms:publisher <https://www.orange.com/> ;
+    dcterms:license <https://spdx.org/licenses/BSD-4-Clause> ;
+    vann:preferredNamespacePrefix "risko" ;
+    vann:preferredNamespaceUri "https://w3id.org/risko/ontology/" ;
+    dcterms:issued "2026-12-29"^^xsd:date ;
+    dcterms:modified "2026-12-29"^^xsd:date ;
+    skos:changeNote """Changes in v2.1.0:
+
+- Added the description, the license and the other information of the header
+- Added a comment (en, fr) and the domain dseco:SERVICEID to each property
+- The prefix is now risko: instead of risk: (same address)
+"""@en ;
+    owl:versionInfo "v2.1.0" ;
+    rdfs:seeAlso <https://w3id.org/dseco/doc/> ;
+.
+
+#################################################################
+#    Data properties of a SERVICEID
+#################################################################
+
+# TODO: say what Cx means and list the possible values
+:hasCx
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasCx" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The Cx value of the service ID (e.g. C0)."@en ;
+    rdfs:comment "La valeur Cx de l'identifiant de service (ex. C0)."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasCx property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasCx "C0"^^xsd:string .
+"""@en ;
+.
+
+# TODO: say what AR means
+:hasAr
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasAr" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The AR value of the service ID (e.g. Oui)."@en ;
+    rdfs:comment "La valeur AR de l'identifiant de service (ex. Oui)."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasAr property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasAr "Oui"^^xsd:string .
+"""@en ;
+.
+
+:hasAudit
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasAudit" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Says whether the service ID has had a security audit (e.g. Oui)."@en ;
+    rdfs:comment "Indique si l'identifiant de service a fait l'objet d'un audit de sécurité (ex. Oui)."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasAudit property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasAudit "Oui"^^xsd:string .
+"""@en ;
+.
+
+:hasSecretDetection
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasSecretDetection" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Says whether secret detection is done for the service ID (e.g. Oui). Secret detection looks for passwords, keys and tokens left in the source code."@en ;
+    rdfs:comment "Indique si la détection de secrets est faite pour l'identifiant de service (ex. Oui). Elle cherche les mots de passe, clés et jetons laissés dans le code source."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasSecretDetection property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasSecretDetection "Oui"^^xsd:string .
+"""@en ;
+.
+
+:hasSca
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasSca" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Says whether SCA (Software Composition Analysis) is done for the service ID (e.g. Oui). SCA looks for known vulnerabilities in the third-party components that the software uses."@en ;
+    rdfs:comment "Indique si la SCA (Software Composition Analysis) est faite pour l'identifiant de service (ex. Oui). Elle cherche les vulnérabilités connues dans les composants tiers utilisés par le logiciel."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasSca property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasSca "Oui"^^xsd:string .
+"""@en ;
+.
+
+:hasSast
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasSast" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Says whether SAST (Static Application Security Testing) is done for the service ID (e.g. Oui). SAST looks for vulnerabilities in the source code, without running it."@en ;
+    rdfs:comment "Indique si le SAST (Static Application Security Testing) est fait pour l'identifiant de service (ex. Oui). Il cherche les vulnérabilités dans le code source, sans l'exécuter."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasSast property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasSast "Oui"^^xsd:string .
+"""@en ;
+.
+
+# TODO: say what SmartCo means
+:hasSmartCo
+    a owl:FunctionalProperty ,
+        owl:DatatypeProperty ;
+    rdfs:label "hasSmartCo" ;
+    rdfs:domain dseco:SERVICEID ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The SmartCo value of the service ID (e.g. Oui)."@en ;
+    rdfs:comment "La valeur SmartCo de l'identifiant de service (ex. Oui)."@fr ;
+    vs:term_status "stable" ;
+    rdfs:isDefinedBy risko: ;
+    skos:example """# Example of using hasSmartCo property
+mykg:SERVICEID_1 a dseco:SERVICEID ;
+    risko:hasSmartCo "Oui"^^xsd:string .
+"""@en ;
+.
+
+# === EOF =====================================================================
